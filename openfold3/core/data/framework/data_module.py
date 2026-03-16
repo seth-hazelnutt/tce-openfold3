@@ -224,7 +224,12 @@ class DataModule(pl.LightningDataModule):
                 )
 
             self.datasets_by_mode[dataset_mode] = (
-                mode_datasets[0] if mode_datasets else []
+                SamplerDataset(
+                    datasets=[mode_datasets[0]],
+                    epoch_len=len(mode_datasets[0]),
+                )
+                if mode_datasets
+                else []
             )
 
     @classmethod

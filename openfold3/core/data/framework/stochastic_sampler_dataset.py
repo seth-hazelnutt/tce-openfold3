@@ -83,16 +83,26 @@ class SamplerDataset(Dataset):
         # This length is nominal; the Sampler controls the actual __iter__ length
         return self.epoch_len
 
-    def __getitem__(self, index_tuple: tuple[int, int]) -> Any:
+    def __getitem__(self, index_tuple: int | tuple[int, int]) -> Any:
         """
         Wrapper getitem for indexing into the unrolled examples.
 
         Args:
-            index_tuple: A tuple (dataset_idx, datapoint_idx) yielded by the Sampler.
+            index_tuple:
+                Either a tuple (dataset_idx, datapoint_idx) yielded by the sampler
+                or a datapoint index for the single-dataset case.
         """
-        # Dataset-datapoint pair for the given index
-        dataset_idx, datapoint_idx = index_tuple
+        if isinstance(index_tuple, int):
+            if len(self.datasets) != 1:
+                raise TypeError(
+                    "Integer indexing is only supported when SamplerDataset wraps "
+                    "exactly one dataset."
+                )
+            dataset_idx, datapoint_idx = 0, index_tuple
+        else:
+            dataset_idx, datapoint_idx = index_tuple
 
+        # Dataset-datapoint pair for the given index
         # Set datapoint index in sampled dataset - used for logging in the treadmill
         self.datasets[dataset_idx].set_current_datapoint_index(datapoint_idx)
 
