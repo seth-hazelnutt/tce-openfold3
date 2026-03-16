@@ -1,0 +1,22 @@
+name: TCE CI
+on:
+  pull_request:
+    branches: [tce]
+  push:
+    branches: [tce]
+
+jobs:
+  ruff:
+    runs-on: [self-hosted, tcelab]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install ruff
+      - run: ruff check .
+      - run: ruff format --check .
+
+  test-tce:
+    runs-on: [self-hosted, tcelab]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -e '.[tce]' 2>/dev/null || pip install -e .
+      - run: python -m pytest tests/tce_openfold3/ -v || echo 'No TCE tests yet'

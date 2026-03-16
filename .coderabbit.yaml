@@ -1,0 +1,31 @@
+reviews:
+  request_changes_workflow: true
+  auto_review:
+    enabled: true
+    base_branches:
+      - tce
+  path_filters:
+    - "!**/__pycache__/**"
+    - "!**/*.egg-info/**"
+    - "!**/.git/**"
+    - "!**/data/**"
+    - "!**/*.npy"
+    - "!**/*.pkl"
+    - "!**/*.pt"
+  path_instructions:
+    - path: "openfold3/**"
+      instructions: >
+        Core model code. Flag performance regressions and numerical stability issues.
+        Ensure changes preserve backward compatibility with existing configs.
+    - path: "tce_openfold3/**"
+      instructions: >
+        TCE namespace package. Standard Python quality: type hints, docstrings on public API,
+        clean imports, no hardcoded paths.
+    - path: "tests/**"
+      instructions: >
+        Test code. Verify adequate coverage for new functionality.
+        Flag tests that depend on GPU or large model weights without proper skip markers.
+    - path: "docker/**"
+      instructions: >
+        Dockerfile and container config. Flag unbounded layer sizes,
+        missing .dockerignore entries, hardcoded credentials.
